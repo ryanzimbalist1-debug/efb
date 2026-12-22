@@ -42,6 +42,10 @@ header p{margin:0 auto 0 0;color:var(--mut);font-size:15px}
 .fcard{background:var(--fill);border-radius:22px;padding:20px;max-width:520px;margin:0 auto}
 .fcard .rt{font-size:38px;font-weight:700;letter-spacing:-.03em}.fcard .rt i{font-style:normal;color:var(--acc)}
 .fcard .fl{font-weight:600;font-size:18px}.fcard .sub{color:var(--mut);font-size:15px;margin-top:6px}
+.cat{display:inline-block;font-size:14px;font-weight:700;color:#fff;border-radius:99px;padding:2px 12px;margin-left:10px;vertical-align:4px;letter-spacing:0}
+.cat.VFR{background:var(--ok)}.cat.MVFR{background:var(--acc)}.cat.IFR{background:var(--danger)}.cat.LIFR{background:#bf5af2}
+.raw{font:14px/1.5 ui-monospace,"SF Mono",Menlo,monospace;color:var(--mut);word-break:break-word;margin:6px 0 0}
+.qk{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .sec{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 18px}
 #home .card{margin-left:auto;margin-right:auto}
 #theme{width:40px;height:40px;min-height:40px;min-width:40px;padding:0;display:grid;place-items:center;border-radius:50%}
@@ -97,6 +101,7 @@ var store={get:function(k,d){try{var v=localStorage.getItem("efb."+k);return v==
 var APPS=[
  {id:"simbrief",name:"SimBrief",icon:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',dock:1},
  {id:"flightdeck",name:"Checklists",icon:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',dock:1},
+ {id:"weather",name:"Weather",icon:'<path d="M7 18a4 4 0 010-8 5.5 5.5 0 0110.6 1.5A3.3 3.3 0 0117 18z"/>',dock:1},
  {id:"notes",name:"Notes",icon:'<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/>',dock:1},
  {id:"tod",name:"TOD",icon:'<path d="M3 6h5l9 11h4"/><path d="M3 21h18"/>',dock:1},
  {id:"navigraph",name:"Navigraph",icon:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',link:"shortcuts://run-shortcut?name=Open%20Navigraph"},
@@ -146,7 +151,7 @@ BUILD.simbrief=function(el){
       var g=d.general||{},o=d.origin||{},de=d.destination||{},al=d.alternate||{},f=d.fuel||{},ac=d.aircraft||{},t=d.times||{},un=(d.params&&d.params.units)||"";
       var et=t.est_time_enroute?Math.floor(t.est_time_enroute/3600)+"h "+Math.round((t.est_time_enroute%3600)/60)+"m":"";
       var pdf=d.files&&d.files.pdf?d.files.directory+d.files.pdf.link:"";
-      m.textContent="Loaded.";store.set("last",JSON.stringify({fl:(g.icao_airline||"")+(g.flight_number||""),o:o.icao_code,d:de.icao_code,ac:ac.icaocode,et:et,alt:g.initial_altitude}));renderFlight();
+      m.textContent="Loaded.";store.set("last",JSON.stringify({fl:(g.icao_airline||"")+(g.flight_number||""),o:o.icao_code,d:de.icao_code,al:al.icao_code,ac:ac.icaocode,et:et,alt:g.initial_altitude}));renderFlight();
       $("#sbout",el).innerHTML='<div class="card"><div class="big">'+esc(o.icao_code)+' to '+esc(de.icao_code)+'</div><div class="msg">'+esc((g.icao_airline||"")+(g.flight_number||""))+' '+esc(ac.icaocode)+'</div>'+
       '<div class="kv"><b>Alternate</b><span>'+esc(al.icao_code)+'</span><b>Cruise altitude</b><span>'+esc(g.initial_altitude)+' ft</span><b>Time enroute</b><span>'+et+'</span><b>Ramp fuel</b><span>'+esc(f.plan_ramp)+' '+esc(un)+'</span><b>Takeoff fuel</b><span>'+esc(f.plan_takeoff)+' '+esc(un)+'</span><b>Payload</b><span>'+esc(d.weights&&d.weights.payload)+' '+esc(un)+'</span></div>'+
       '<label>Route</label><div class="route">'+esc(g.route)+'</div>'+(pdf?'<p><a class="btn" href="'+esc(pdf)+'" target="_blank" rel="noopener">Open PDF flight plan</a></p>':'')+'</div>';
@@ -198,6 +203,45 @@ BUILD.tod=function(el){
     var tan=Math.tan(ang*Math.PI/180),dist=(a-b)/(tan*6076.12),vs=gs*tan*101.269,mins=dist/gs*60;
     $("#r1",el).textContent=dist.toFixed(1)+" nm";$("#r2",el).textContent=Math.round(vs/10)*10+" fpm";$("#r3",el).textContent=Math.floor(mins)+"m "+Math.round((mins%1)*60)+"s"}
   el.addEventListener("input",calc);calc();
+};
+
+/* Weather (uses the same weather relay as FlightDeck) */
+var WX_RELAY="https://broad-sun-86e1.ryanzimbalist1.workers.dev/";
+function awc(t){return fetch(WX_RELAY+"?url="+encodeURIComponent(t)).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
+var CLD={FEW:"Few",SCT:"Scattered",BKN:"Broken",OVC:"Overcast",CLR:"Clear",SKC:"Clear",CAVOK:"Clear",VV:"Vertical visibility",OVX:"Obscured"};
+function lastPlan(){try{return JSON.parse(store.get("last","null"))}catch(x){return null}}
+BUILD.weather=function(el){
+  el.innerHTML=bar("Weather")+'<div class="body"><div class="card"><label for="wxi">Airport codes (ICAO)</label><div class="row"><div><input id="wxi" autocapitalize="characters" autocorrect="off" placeholder="KORD CYVR"></div><div style="flex:0"><button class="pri" id="wxgo" style="white-space:nowrap">Get weather</button></div></div><div class="qk" id="wxq"></div><div class="msg" id="wxm"></div></div><div id="wxo"></div></div>';
+  var inp=$("#wxi",el),msg=$("#wxm",el),out=$("#wxo",el);
+  function quick(){var f=lastPlan(),h="";
+    if(f){[["Departure",f.o],["Arrival",f.d],["Alternate",f.al]].forEach(function(q){if(q[1])h+='<button class="sm" data-i="'+esc(q[1])+'">'+q[0]+' '+esc(q[1])+'</button>'});
+      if(f.o&&f.d)h+='<button class="sm" data-i="'+esc(f.o+" "+f.d+(f.al?" "+f.al:""))+'">All three</button>'}
+    $("#wxq",el).innerHTML=h}
+  $("#wxq",el).onclick=function(e){var b=e.target.closest("button");if(b){inp.value=b.dataset.i;load()}};
+  function ids(){return inp.value.toUpperCase().split(/[^A-Z0-9]+/).filter(function(x){return x.length>=3&&x.length<=4}).filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,6)}
+  function wind(r){if(r.wspd==null)return "--";if(r.wspd===0)return "Calm";
+    return (typeof r.wdir==="number"?("000"+Math.round(r.wdir)).slice(-3)+"\u00b0":"Variable")+" at "+Math.round(r.wspd)+" kt"+(r.wgst?", gusting "+Math.round(r.wgst):"")}
+  function press(r){var raw=r.rawOb||"",a=/\bA(\d{4})\b/.exec(raw),q=/\bQ(\d{4})\b/.exec(raw),hg,hp;
+    if(a){hg=+a[1]/100;hp=hg*33.8639}else if(q){hp=+q[1];hg=hp/33.8639}else if(r.altim!=null){hp=r.altim>60?r.altim:r.altim*33.8639;hg=hp/33.8639}else return "--";
+    return hg.toFixed(2)+" inHg / "+Math.round(hp)+" hPa"}
+  function card(r,taf){
+    var cl=(r.clouds||[]).map(function(c){return (CLD[c.cover]||c.cover)+(c.base!=null?" "+Number(c.base).toLocaleString()+" ft":"")}).join(", ")||"Clear";
+    var age=r.obsTime?Math.max(0,Math.round((Date.now()/1000-r.obsTime)/60)):null;
+    return '<div class="card"><div class="big" style="font-size:30px">'+esc(r.icaoId)+(r.fltCat?'<span class="cat '+esc(r.fltCat)+'">'+esc(r.fltCat)+'</span>':'')+'</div><div class="msg" style="margin-top:2px">'+esc(r.name||"")+(age!=null?(r.name?" | ":"")+(age<90?age+" min old":Math.round(age/60)+" h old"):"")+'</div>'+
+    '<div class="kv"><b>Wind</b><span>'+wind(r)+'</span><b>Visibility</b><span>'+esc(r.visib==null?"--":r.visib+" SM")+'</span><b>Clouds</b><span>'+esc(cl)+'</span><b>Temp / dew point</b><span>'+(r.temp==null?"--":Math.round(r.temp)+(r.dewp!=null?" / "+Math.round(r.dewp):"")+" \u00b0C")+'</span><b>Altimeter</b><span>'+press(r)+'</span>'+(r.wxString?'<b>Weather</b><span>'+esc(r.wxString)+'</span>':'')+'</div>'+
+    '<label>METAR</label><div class="raw">'+esc(r.rawOb)+'</div>'+(taf?'<label>TAF</label><div class="raw">'+esc(taf)+'</div>':'')+'</div>'}
+  function load(){var l=ids();if(!l.length){msg.className="msg";msg.textContent="Enter one or more airport codes, like KORD.";return}
+    store.set("wx",l.join(" "));msg.className="msg";msg.textContent="Loading...";
+    var j=l.join(",");
+    Promise.all([awc("https://aviationweather.gov/api/data/metar?format=json&hours=3&ids="+j),awc("https://aviationweather.gov/api/data/taf?format=json&ids="+j).catch(function(){return []})]).then(function(res){
+      var best={},tafs={};(res[0]||[]).forEach(function(r){if(!best[r.icaoId]||r.obsTime>best[r.icaoId].obsTime)best[r.icaoId]=r});
+      (res[1]||[]).forEach(function(t){tafs[t.icaoId]=t.rawTAF});
+      var h="",miss=[];l.forEach(function(i){var k=i.length===3?"K"+i:i;var r=best[i]||best[k];if(r)h+=card(r,tafs[r.icaoId]);else miss.push(i)});
+      out.innerHTML=h;msg.className=miss.length?"msg err":"msg";
+      msg.textContent=miss.length?"No recent report found for "+miss.join(", ")+". Not every airport reports weather.":"Updated "+new Date().toISOString().slice(11,16)+"Z";
+    }).catch(function(x){msg.className="msg err";msg.textContent="Could not load the weather ("+x.message+"). Check your connection and try again."})}
+  $("#wxgo",el).onclick=load;inp.addEventListener("keydown",function(e){if(e.key==="Enter")load()});
+  AFTER.weather=function(){quick();if(!inp.value){var f=lastPlan();inp.value=f&&f.o&&f.d?f.o+" "+f.d:store.get("wx","");if(inp.value)load()}};
 };
 
 /* Settings */
