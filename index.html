@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <script>
-try{var t=localStorage.getItem('efb.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+try{var t=localStorage.getItem('flightdeck-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
 </script>
 <style>
 :root{--bg:#f5f5f7;--card:rgba(255,255,255,.8);--solid:#fff;--scrim:linear-gradient(rgba(245,245,247,.3),rgba(245,245,247,.68));--tx:#1d1d1f;--mut:#6e6e73;--line:rgba(0,0,0,.1);--acc:#0071e3;--fill:rgba(0,0,0,.06);--danger:#d70015;--ok:#248a3d;--nav:rgba(245,245,247,.8);color-scheme:light dark}
@@ -123,7 +123,7 @@ function bar(title,extra){return '<div class="bar"><button class="sm" data-home>
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 
 $("#theme").onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
-  r.dataset.theme=dark?"light":"dark";store.set("theme",r.dataset.theme)};
+  r.dataset.theme=dark?"light":"dark";try{localStorage.setItem("flightdeck-theme",r.dataset.theme)}catch(x){}};
 $("#theme").innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>';
 function tick(){var d=new Date(),p=function(n){return ("0"+n).slice(-2)};$("#clock").textContent=p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds())+"Z"}
 tick();setInterval(tick,1000);
@@ -158,9 +158,9 @@ BUILD.simbrief=function(el){
 BUILD.flightdeck=function(el){
   el.innerHTML=bar("Checklists",'<a class="btn" id="fdtab" target="_blank" rel="noopener">Open in tab</a>')+'<div id="fdbox" style="flex:1;display:flex;flex-direction:column"></div>';
   var box=$("#fdbox",el);
-  function show(){var url=store.get("fd","");
+  function show(){var url=store.get("fd","../flightdeck/"),emb=url+(url.indexOf("?")<0?"?":"&")+"embed=1";
     if(!url){box.innerHTML='<div class="body"><div class="card">Add your FlightDeck address in Settings, then come back here.<p><button class="pri" id="fdset">Open Settings</button></p></div></div>';$("#fdset",box).onclick=function(){go("settings")};$("#fdtab",el).removeAttribute("href");return}
-    $("#fdtab",el).href=url;if(!$("iframe",box)||$("iframe",box).getAttribute("src")!==url)box.innerHTML='<iframe src="'+esc(url)+'" title="FlightDeck checklists"></iframe>'}
+    $("#fdtab",el).href=url;if(!$("iframe",box)||$("iframe",box).getAttribute("src")!==emb)box.innerHTML='<iframe src="'+esc(emb)+'" title="FlightDeck checklists"></iframe>'}
   AFTER.flightdeck=show;show();
 };
 
@@ -203,7 +203,7 @@ BUILD.tod=function(el){
 /* Settings */
 BUILD.settings=function(el){
   el.innerHTML=bar("Settings")+'<div class="body"><div class="card"><label for="sfd">FlightDeck checklists address</label><input id="sfd" type="url" autocapitalize="off" autocorrect="off" placeholder="https://yourname.github.io/flightdeck/"><div class="msg" id="smsg"></div><p><button class="pri" id="ssave">Save</button></p></div><div class="card"><div class="msg" style="margin:0">Settings and notes are saved in this browser on this device only.</div></div></div>';
-  $("#sfd",el).value=store.get("fd","");
+  $("#sfd",el).value=store.get("fd","../flightdeck/");
   $("#ssave",el).onclick=function(){store.set("fd",$("#sfd",el).value.trim());$("#smsg",el).textContent="Saved."};
 };
 </script>
