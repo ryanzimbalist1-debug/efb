@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EFB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EFB">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<script>
+try{var t=localStorage.getItem('efb.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}
+</script>
+<style>
+:root{--bg:#f5f5f7;--card:rgba(255,255,255,.8);--solid:#fff;--scrim:linear-gradient(rgba(245,245,247,.3),rgba(245,245,247,.68));--tx:#1d1d1f;--mut:#6e6e73;--line:rgba(0,0,0,.1);--acc:#0071e3;--fill:rgba(0,0,0,.06);--danger:#d70015;--ok:#248a3d;--nav:rgba(245,245,247,.8);color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:rgba(28,28,30,.74);--solid:#1c1c1e;--scrim:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.62));--tx:#f5f5f7;--mut:#a1a1a6;--line:rgba(255,255,255,.15);--acc:#2997ff;--fill:rgba(255,255,255,.12);--danger:#ff453a;--ok:#30d158;--nav:rgba(22,22,23,.8)}}
+:root[data-theme="dark"]{--bg:#000;--card:rgba(28,28,30,.74);--solid:#1c1c1e;--scrim:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.62));--tx:#f5f5f7;--mut:#a1a1a6;--line:rgba(255,255,255,.15);--acc:#2997ff;--fill:rgba(255,255,255,.12);--danger:#ff453a;--ok:#30d158;--nav:rgba(22,22,23,.8);color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;touch-action:manipulation}
+button{min-height:44px;min-width:44px;padding:0 20px;border:0;border-radius:980px;background:var(--fill);color:var(--acc);cursor:pointer;-webkit-user-select:none;user-select:none;transition:opacity .15s,background .15s}
+button:active{opacity:.6}
+button.pri{background:var(--acc);color:#fff;font-weight:600}
+button.sm{min-height:40px;padding:0 14px;font-size:15px}
+a.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;font-size:15px;border-radius:980px;background:var(--fill);color:var(--acc);text-decoration:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#wall{position:fixed;inset:0;z-index:-1;background:#0a1730 url("wall.svg") center/cover no-repeat}
+#wall::after{content:"";position:absolute;inset:0;background:var(--scrim)}
+#shell{position:fixed;inset:0;display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 22px 10px;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+h1{font-size:21px;font-weight:600;margin:0;letter-spacing:-.02em}
+header p{margin:0 auto 0 0;color:var(--mut);font-size:15px}
+.chip{font-size:13px;color:var(--mut);background:var(--fill);border-radius:99px;padding:3px 12px}
+#clock{font-weight:600;font-size:16px;letter-spacing:.04em;font-variant-numeric:tabular-nums;color:var(--mut)}
+.hero{text-align:center;padding:44px 24px 36px;margin:0 auto 16px}
+.title{font-size:clamp(46px,8vw,80px);font-weight:700;letter-spacing:-.045em;line-height:1.05;margin:0 0 28px}
+.fcard{background:var(--fill);border-radius:22px;padding:20px;max-width:520px;margin:0 auto}
+.fcard .rt{font-size:38px;font-weight:700;letter-spacing:-.03em}.fcard .rt i{font-style:normal;color:var(--acc)}
+.fcard .fl{font-weight:600;font-size:18px}.fcard .sub{color:var(--mut);font-size:15px;margin-top:6px}
+.sec{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 18px}
+#home .card{margin-left:auto;margin-right:auto}
+#theme{width:40px;height:40px;min-height:40px;min-width:40px;padding:0;display:grid;place-items:center;border-radius:50%}
+#stage{flex:1;position:relative;overflow:hidden}
+#home{position:absolute;inset:0;overflow:auto;padding:22px}
+.card{background:var(--card);border-radius:22px;-webkit-backdrop-filter:saturate(180%) blur(24px);backdrop-filter:saturate(180%) blur(24px);padding:20px;margin:0 0 16px;max-width:780px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:26px 12px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border-radius:18px;padding:6px 0;min-height:0;font-size:15px;color:var(--tx)}
+.tile{position:relative;width:76px;height:76px;border-radius:20px;display:grid;place-items:center;background:var(--fill);color:var(--acc);transition:transform .12s}
+.tile svg,.ico{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+#theme .ico{margin:0}
+.ic:active .tile{transform:scale(.93)}
+.ext::after{content:"\2197";position:absolute;right:7px;top:3px;font-size:13px;color:var(--mut)}
+#dock{margin:0 auto 12px;display:flex;gap:18px;padding:10px 18px;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);border-radius:30px}
+#dock .tile{width:60px;height:60px;border-radius:16px}#dock .tile svg{width:28px;height:28px}
+#dock .ic span{display:none}
+.app{position:absolute;inset:0;display:none;flex-direction:column}
+.app.on{display:flex}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 22px;background:var(--nav);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.bar h2{margin:0 auto 0 4px;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.body{flex:1;overflow:auto;padding:22px}
+label{display:block;color:var(--mut);font-size:15px;margin:12px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],input[type=url],input:not([type]){width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:var(--fill);font-size:17px}
+input::placeholder{color:var(--mut)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.row>div{flex:1;min-width:150px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;margin-top:12px}
+.kv b{color:var(--mut);font-weight:500}
+.route{font-size:15px;line-height:1.5;word-break:break-word;color:var(--mut)}
+.msg{color:var(--mut);font-size:15px;margin:10px 0 0}.err{color:var(--danger)}
+iframe{flex:1;border:0;width:100%;background:#fff}
+canvas{background:#fff;border-radius:18px;touch-action:none;width:100%;height:100%;display:block;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.sw{width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+.sw.sel,button.sel{box-shadow:0 0 0 3px var(--acc)}
+</style>
+</head>
+<body>
+<div id="wall" aria-hidden="true"></div>
+<div id="shell">
+  <header><h1>EFB</h1><p>Your flight bag. Your tools.</p><span class="chip">Flight simulation only</span><span id="clock"></span><button id="theme" aria-label="Switch light or dark"></button></header>
+  <div id="stage">
+    <div id="home"><div class="card hero"><h2 class="title">Flight bag</h2><div id="flt"></div></div><div class="card"><h3 class="sec">Apps</h3><div class="grid" id="grid"></div></div></div>
+  </div>
+  <div id="dock"></div>
+</div>
+<script>
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)};
+var store={get:function(k,d){try{var v=localStorage.getItem("efb."+k);return v===null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem("efb."+k,v)}catch(e){}}};
+
+var APPS=[
+ {id:"simbrief",name:"SimBrief",icon:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',dock:1},
+ {id:"flightdeck",name:"Checklists",icon:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/>',dock:1},
+ {id:"notes",name:"Notes",icon:'<path d="M4 20l1-4L16.5 4.5a2 2 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/>',dock:1},
+ {id:"tod",name:"TOD",icon:'<path d="M3 6h5l9 11h4"/><path d="M3 21h18"/>',dock:1},
+ {id:"navigraph",name:"Navigraph",icon:'<path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7z"/><path d="M9 4v13M15 7v13"/>',link:"shortcuts://run-shortcut?name=Open%20Navigraph"},
+ {id:"volanta",name:"Volanta",icon:'<path d="M21 15l-8-5V4.5a1.5 1.5 0 00-3 0V10l-8 5v2l8-2v4l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-4l8 2z"/>',link:"https://fly.volanta.app"},
+ {id:"chatgpt",name:"ChatGPT",icon:'<path d="M4 5h16v11H9l-5 4z"/>',link:"https://chatgpt.com"},
+ {id:"settings",name:"Settings",icon:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',dock:1}
+];
+function tileHtml(a){return '<button class="ic" data-id="'+a.id+'"><div class="tile'+(a.link?' ext':'')+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+a.icon+'</svg></div><span>'+a.name+'</span></button>'}
+$("#grid").innerHTML=APPS.map(tileHtml).join("");
+$("#dock").innerHTML=APPS.filter(function(a){return a.dock}).map(tileHtml).join("");
+
+var current=null,views={};
+function go(id){
+  var a=APPS.filter(function(x){return x.id===id})[0];
+  if(a.link){window.open(a.link,"_blank");return}
+  if(current)views[current].classList.remove("on");
+  if(!views[id]){views[id]=document.createElement("div");views[id].className="app";$("#stage").appendChild(views[id]);BUILD[id](views[id])}
+  views[id].classList.add("on");current=id;$("#home").style.display="none";
+  if(AFTER[id])AFTER[id]();
+}
+function home(){if(current){views[current].classList.remove("on");current=null}$("#home").style.display=""}
+document.addEventListener("click",function(e){var b=e.target.closest(".ic");if(b&&current!==b.dataset.id)go(b.dataset.id);if(e.target.closest("[data-home]"))home()});
+function bar(title,extra){return '<div class="bar"><button class="sm" data-home><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</button><h2>'+title+'</h2>'+(extra||"")+'</div>'}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+$("#theme").onclick=function(){var r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme=dark?"light":"dark";store.set("theme",r.dataset.theme)};
+$("#theme").innerHTML='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg>';
+function tick(){var d=new Date(),p=function(n){return ("0"+n).slice(-2)};$("#clock").textContent=p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds())+"Z"}
+tick();setInterval(tick,1000);
+
+var AFTER={},BUILD={};
+function renderFlight(){var f=null;try{f=JSON.parse(store.get("last","null"))}catch(e){}
+  $("#flt").innerHTML=f?'<div class="fcard"><div class="fl">'+esc(f.fl)+'</div><div class="rt">'+esc(f.o)+' <i>&#10140;</i> '+esc(f.d)+'</div><div class="sub">'+esc(f.ac)+(f.et?' &nbsp;|&nbsp; '+esc(f.et):'')+(f.alt?' &nbsp;|&nbsp; FL'+Math.round(f.alt/100):'')+'</div></div>':'<div class="fcard"><div class="sub" style="margin:0">No flight loaded yet. Open SimBrief and load your latest plan.</div></div>'}
+renderFlight();
+
+/* SimBrief */
+BUILD.simbrief=function(el){
+  el.innerHTML=bar("SimBrief",'<a class="btn" href="https://www.simbrief.com/system/dispatch.php" target="_blank" rel="noopener">Open SimBrief</a>')+
+  '<div class="body"><div class="card"><label for="sbu">SimBrief username</label><div class="row"><div><input id="sbu" autocapitalize="off" autocorrect="off" placeholder="Your SimBrief username"></div><div style="flex:0"><button class="pri" id="sbgo" style="white-space:nowrap">Load latest plan</button></div></div><div class="msg" id="sbmsg"></div></div><div id="sbout"></div></div>';
+  var u=$("#sbu",el),m=$("#sbmsg",el);u.value=store.get("sb","");
+  $("#sbgo",el).onclick=function(){
+    var n=u.value.trim();if(!n){m.className="msg";m.textContent="Enter your username first.";return}
+    store.set("sb",n);m.className="msg";m.textContent="Loading...";
+    fetch("https://www.simbrief.com/api/xml.fetcher.php?username="+encodeURIComponent(n)+"&json=1").then(function(r){return r.json()}).then(function(d){
+      if(d.fetch&&d.fetch.status&&d.fetch.status!=="Success")throw new Error(d.fetch.status);
+      var g=d.general||{},o=d.origin||{},de=d.destination||{},al=d.alternate||{},f=d.fuel||{},ac=d.aircraft||{},t=d.times||{},un=(d.params&&d.params.units)||"";
+      var et=t.est_time_enroute?Math.floor(t.est_time_enroute/3600)+"h "+Math.round((t.est_time_enroute%3600)/60)+"m":"";
+      var pdf=d.files&&d.files.pdf?d.files.directory+d.files.pdf.link:"";
+      m.textContent="Loaded.";store.set("last",JSON.stringify({fl:(g.icao_airline||"")+(g.flight_number||""),o:o.icao_code,d:de.icao_code,ac:ac.icaocode,et:et,alt:g.initial_altitude}));renderFlight();
+      $("#sbout",el).innerHTML='<div class="card"><div class="big">'+esc(o.icao_code)+' to '+esc(de.icao_code)+'</div><div class="msg">'+esc((g.icao_airline||"")+(g.flight_number||""))+' '+esc(ac.icaocode)+'</div>'+
+      '<div class="kv"><b>Alternate</b><span>'+esc(al.icao_code)+'</span><b>Cruise altitude</b><span>'+esc(g.initial_altitude)+' ft</span><b>Time enroute</b><span>'+et+'</span><b>Ramp fuel</b><span>'+esc(f.plan_ramp)+' '+esc(un)+'</span><b>Takeoff fuel</b><span>'+esc(f.plan_takeoff)+' '+esc(un)+'</span><b>Payload</b><span>'+esc(d.weights&&d.weights.payload)+' '+esc(un)+'</span></div>'+
+      '<label>Route</label><div class="route">'+esc(g.route)+'</div>'+(pdf?'<p><a class="btn" href="'+esc(pdf)+'" target="_blank" rel="noopener">Open PDF flight plan</a></p>':'')+'</div>';
+    }).catch(function(e){m.className="msg err";m.textContent="Could not load the plan ("+e.message+"). Check the username, or use Open SimBrief at the top."});
+  };
+};
+
+/* Checklists (FlightDeck) */
+BUILD.flightdeck=function(el){
+  el.innerHTML=bar("Checklists",'<a class="btn" id="fdtab" target="_blank" rel="noopener">Open in tab</a>')+'<div id="fdbox" style="flex:1;display:flex;flex-direction:column"></div>';
+  var box=$("#fdbox",el);
+  function show(){var url=store.get("fd","");
+    if(!url){box.innerHTML='<div class="body"><div class="card">Add your FlightDeck address in Settings, then come back here.<p><button class="pri" id="fdset">Open Settings</button></p></div></div>';$("#fdset",box).onclick=function(){go("settings")};$("#fdtab",el).removeAttribute("href");return}
+    $("#fdtab",el).href=url;if(!$("iframe",box)||$("iframe",box).getAttribute("src")!==url)box.innerHTML='<iframe src="'+esc(url)+'" title="FlightDeck checklists"></iframe>'}
+  AFTER.flightdeck=show;show();
+};
+
+/* Notes */
+BUILD.notes=function(el){
+  el.innerHTML=bar("Notes",'<button class="sm sel" data-t="pen">Pen</button><button class="sm" data-t="erase">Eraser</button><button class="sw sel" data-c="#1d1d1f" style="background:#1d1d1f" aria-label="Black"></button><button class="sw" data-c="#d70015" style="background:#d70015" aria-label="Red"></button><button class="sw" data-c="#0071e3" style="background:#0071e3" aria-label="Blue"></button><button class="sm" id="nclr">Clear</button>')+
+  '<div class="body" style="padding:14px"><canvas id="cv"></canvas></div>';
+  var cv=$("#cv",el),ctx,tool="pen",col="#1d1d1f",drawing=false,last=null,penSeen=false;
+  function size(){var r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,img=cv.width?cv.toDataURL():store.get("note","");
+    cv.width=r.width*d;cv.height=r.height*d;ctx=cv.getContext("2d");ctx.scale(d,d);ctx.lineCap="round";ctx.lineJoin="round";
+    if(img){var im=new Image();im.onload=function(){ctx.drawImage(im,0,0,r.width,r.height)};im.src=img}}
+  AFTER.notes=function(){if(!cv.width)size()};
+  function pt(e){var r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,p:e.pressure||.5}}
+  cv.addEventListener("pointerdown",function(e){if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()});
+  cv.addEventListener("pointermove",function(e){if(!drawing)return;var p=pt(e);
+    ctx.globalCompositeOperation=tool==="erase"?"destination-out":"source-over";ctx.strokeStyle=col;
+    ctx.lineWidth=tool==="erase"?24:(e.pointerType==="pen"?1+p.p*4:2.5);
+    ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;e.preventDefault()});
+  function end(){if(drawing){drawing=false;store.set("note",cv.toDataURL())}}
+  cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+  $(".bar",el).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+    var ts=el.querySelectorAll("[data-t]"),cs=el.querySelectorAll("[data-c]");
+    if(b.dataset.t){tool=b.dataset.t;[].forEach.call(ts,function(x){x.classList.toggle("sel",x===b)})}
+    if(b.dataset.c){col=b.dataset.c;tool="pen";[].forEach.call(cs,function(x){x.classList.toggle("sel",x===b)});[].forEach.call(ts,function(x){x.classList.toggle("sel",x.dataset.t==="pen")})}
+    if(b.id==="nclr"&&confirm("Clear the whole page?")){ctx.globalCompositeOperation="source-over";ctx.clearRect(0,0,cv.width,cv.height);store.set("note","")}});
+};
+
+/* TOD calculator */
+BUILD.tod=function(el){
+  el.innerHTML=bar("Top of descent")+'<div class="body"><div class="card"><div class="row"><div><label>Current altitude (ft)</label><input id="t1" inputmode="numeric" value="35000"></div><div><label>Target altitude (ft)</label><input id="t2" inputmode="numeric" value="3000"></div></div>'+
+  '<div class="row"><div><label>Ground speed (kt)</label><input id="t3" inputmode="numeric" value="450"></div><div><label>Descent angle (degrees)</label><input id="t4" inputmode="decimal" value="3"></div></div></div>'+
+  '<div class="card"><div class="row"><div><label>Start descent this far out</label><div class="big" id="r1"></div></div><div><label>Vertical speed</label><div class="big" id="r2"></div></div><div><label>Time to go down</label><div class="big" id="r3"></div></div></div><div class="msg">Distance is measured from the point where you want to be at the target altitude.</div></div></div>';
+  function calc(){var a=+$("#t1",el).value,b=+$("#t2",el).value,gs=+$("#t3",el).value,ang=+$("#t4",el).value;
+    if(!(a>b&&gs>0&&ang>0)){["#r1","#r2","#r3"].forEach(function(s){$(s,el).textContent="--"});return}
+    var tan=Math.tan(ang*Math.PI/180),dist=(a-b)/(tan*6076.12),vs=gs*tan*101.269,mins=dist/gs*60;
+    $("#r1",el).textContent=dist.toFixed(1)+" nm";$("#r2",el).textContent=Math.round(vs/10)*10+" fpm";$("#r3",el).textContent=Math.floor(mins)+"m "+Math.round((mins%1)*60)+"s"}
+  el.addEventListener("input",calc);calc();
+};
+
+/* Settings */
+BUILD.settings=function(el){
+  el.innerHTML=bar("Settings")+'<div class="body"><div class="card"><label for="sfd">FlightDeck checklists address</label><input id="sfd" type="url" autocapitalize="off" autocorrect="off" placeholder="https://yourname.github.io/flightdeck/"><div class="msg" id="smsg"></div><p><button class="pri" id="ssave">Save</button></p></div><div class="card"><div class="msg" style="margin:0">Settings and notes are saved in this browser on this device only.</div></div></div>';
+  $("#sfd",el).value=store.get("fd","");
+  $("#ssave",el).onclick=function(){store.set("fd",$("#sfd",el).value.trim());$("#smsg",el).textContent="Saved."};
+};
+</script>
+</body>
+</html>
