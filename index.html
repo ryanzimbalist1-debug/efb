@@ -159,14 +159,9 @@ BUILD.simbrief=function(el){
   };
 };
 
-/* Checklists (FlightDeck) */
+/* Checklists (built in: checklists.html is part of this site) */
 BUILD.flightdeck=function(el){
-  el.innerHTML=bar("Checklists",'<a class="btn" id="fdtab" target="_blank" rel="noopener">Open in tab</a>')+'<div id="fdbox" style="flex:1;display:flex;flex-direction:column"></div>';
-  var box=$("#fdbox",el);
-  function show(){var url=store.get("fd","../flightdeck/"),emb=url+(url.indexOf("?")<0?"?":"&")+"embed=1";
-    if(!url){box.innerHTML='<div class="body"><div class="card">Add your FlightDeck address in Settings, then come back here.<p><button class="pri" id="fdset">Open Settings</button></p></div></div>';$("#fdset",box).onclick=function(){go("settings")};$("#fdtab",el).removeAttribute("href");return}
-    $("#fdtab",el).href=url;if(!$("iframe",box)||$("iframe",box).getAttribute("src")!==emb)box.innerHTML='<iframe src="'+esc(emb)+'" title="FlightDeck checklists"></iframe>'}
-  AFTER.flightdeck=show;show();
+  el.innerHTML=bar("Checklists",'<a class="btn" href="checklists.html" target="_blank" rel="noopener">Open in tab</a>')+'<iframe src="checklists.html" title="Checklists" style="flex:1"></iframe>';
 };
 
 /* Notes */
@@ -246,9 +241,7 @@ BUILD.weather=function(el){
 
 /* Settings */
 BUILD.settings=function(el){
-  el.innerHTML=bar("Settings")+'<div class="body"><div class="card"><label for="sfd">FlightDeck checklists address</label><input id="sfd" type="url" autocapitalize="off" autocorrect="off" placeholder="https://yourname.github.io/flightdeck/"><div class="msg" id="smsg"></div><p><button class="pri" id="ssave">Save</button></p></div><div class="card"><div class="msg" style="margin:0">Settings and notes are saved in this browser on this device only.</div></div></div>';
-  $("#sfd",el).value=store.get("fd","../flightdeck/");
-  $("#ssave",el).onclick=function(){store.set("fd",$("#sfd",el).value.trim());$("#smsg",el).textContent="Saved."};
+  el.innerHTML=bar("Settings")+'<div class="body"><div class="card"><div class="msg" style="margin:0">Your SimBrief username, notes, checklist progress and light/dark choice are saved in this browser on this device only.</div></div></div>';
 };
 </script>
 </body>
