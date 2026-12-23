@@ -161,7 +161,14 @@ BUILD.simbrief=function(el){
 
 /* Checklists (built in: checklists.html is part of this site) */
 BUILD.flightdeck=function(el){
-  el.innerHTML=bar("Checklists",'<a class="btn" href="checklists.html" target="_blank" rel="noopener">Open in tab</a>')+'<iframe src="checklists.html" title="Checklists" style="flex:1"></iframe>';
+  el.innerHTML=bar("Checklists",'<button class="sm" id="fdhome"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Aircraft</button>')+'<iframe src="checklists.html" title="Checklists" style="flex:1"></iframe>';
+  var f=$("iframe",el);
+  /* Line the checklists wallpaper up with the EFB wallpaper so the two look like one picture */
+  function sync(){try{var st=f.contentDocument.documentElement.style,w=$("#wall").getBoundingClientRect(),r=f.getBoundingClientRect();
+    st.setProperty("--wx",-r.left+"px");st.setProperty("--wy",-r.top+"px");st.setProperty("--ww",w.width+"px");st.setProperty("--wh",w.height+"px")}catch(x){}}
+  f.addEventListener("load",sync);window.addEventListener("resize",sync);window.addEventListener("orientationchange",sync);
+  AFTER.flightdeck=sync;
+  $("#fdhome",el).onclick=function(){try{f.contentWindow.fdHome()}catch(x){}};
 };
 
 /* Notes */
